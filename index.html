@@ -47,38 +47,49 @@
   #custPanel label { display: block; margin-top: 8px; font-weight: bold; }
   #custPanel input, #custPanel select, #custPanel button { width: 100%; margin-top: 3px; }
   #custPanel button { padding: 6px; font-weight: bold; }
-  #touchControls { position: fixed; inset: 0; z-index: 7; pointer-events: none; display: none; }
-  #touchJoy { position: absolute; left: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 138px; height: 138px; border-radius: 50%; background: rgba(255,255,255,.18); border: 3px solid rgba(255,255,255,.72); box-shadow: 0 5px 18px rgba(0,0,0,.25); pointer-events: auto; touch-action: none; }
-  #touchKnob { position: absolute; left: 42px; top: 42px; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,230,0,.92); border: 3px solid #000; box-shadow: 3px 3px 0 #000; }
-  #touchActions { position: absolute; right: 18px; bottom: calc(24px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(2, 68px); gap: 12px; pointer-events: auto; }
-  .touchAction { width: 68px; height: 68px; border: 3px solid #000; border-radius: 50%; background: rgba(255,255,255,.92); font: 24px Impact, sans-serif; box-shadow: 4px 4px 0 #000; touch-action: none; }
   #fullscreenBtn { position: fixed; right: 10px; bottom: 10px; z-index: 31; display: none; }
   @media (pointer: coarse), (max-width: 900px) {
-    #touchControls { display: block; }
     #fullscreenBtn { display: block; }
   }
   @media (max-width: 700px) {
-    .screen { padding: 10px; }
-    #titleText { font-size: 20vw; }
-    #chooseTxt { margin: 6px 0 10px; }
-    .cards { gap: 10px; }
-    .card { width: min(42vw, 180px); padding: 8px; border-width: 4px; box-shadow: 5px 5px 0 #000; }
-    .card img { width: 100%; height: min(30vh, 150px); border-width: 3px; }
-    .card h2 { font-size: clamp(15px, 4.5vw, 20px); }
+    .screen { padding: 10px env(safe-area-inset-right) 10px env(safe-area-inset-left); }
+    h1, h2 { max-width: 100%; overflow-wrap: break-word; }
+    #titleText { font-size: clamp(52px, 16vw, 96px); line-height: .9; }
+    #chooseTxt { margin: 8px 0 12px; font-size: clamp(16px, 5vw, 26px); line-height: 1.12; }
+    .cards { width: 100%; gap: 10px; }
+    .card { width: min(43vw, 180px); max-width: 180px; padding: 8px; border-width: 4px; box-shadow: 5px 5px 0 #000; }
+    .card img { width: 100%; height: min(26vh, 150px); border-width: 3px; }
+    .card h2 { font-size: clamp(14px, 4.3vw, 19px); line-height: 1.05; }
     .card p { display: none; }
-    .row { margin-top: 10px; }
-    .btn { font-size: 18px; padding: 10px 16px; border-width: 4px; }
+    .row { width: 100%; margin-top: 10px; gap: 10px; }
+    .btn { max-width: 92vw; font-size: 17px; line-height: 1.05; padding: 10px 14px; border-width: 4px; white-space: normal; text-align: center; }
     #hud { top: 6px; left: 6px; right: 6px; }
     .hudBtn, #charLabel { font-size: 13px; padding: 5px 7px; }
-    #dialogue { bottom: 168px; width: 88vw; font-size: 16px; padding: 8px 12px; }
-    #sceneLabel { bottom: 154px; font-size: 13px; }
+    #hud > div { gap: 4px; }
+    #dialogue { bottom: calc(18px + env(safe-area-inset-bottom)); width: 90vw; max-height: 30vh; overflow: auto; font-size: 15px; line-height: 1.2; padding: 8px 10px; }
+    #dialogueWho { font-size: 12px; line-height: 1.1; }
+    #dialogueText { display: block; }
+    #sceneLabel { bottom: calc(34px + env(safe-area-inset-bottom)); max-width: 48vw; font-size: 12px; line-height: 1.1; }
+    #choiceQ { font-size: clamp(24px, 8vw, 42px); line-height: 1.02; padding: 0 12px; }
+    #choiceOpts { max-width: 94vw; }
+    #choiceOpts .btn { min-width: min(42vw, 210px); max-width: 86vw; }
+    #endTitle { font-size: clamp(48px, 18vw, 100px); line-height: .95; max-width: 94vw; }
+    #endSub { font-size: 17px; line-height: 1.15; max-width: 92vw; }
+    #pauseScreen h1 { font-size: clamp(48px, 16vw, 70px); }
     #custPanel { top: 48px; width: min(280px, calc(100vw - 20px)); max-height: calc(100vh - 60px); }
+    #overlayText span { max-width: 94vw; font-size: clamp(48px, 17vw, 100px); line-height: .95; overflow-wrap: anywhere; }
   }
   @media (orientation: landscape) and (max-height: 600px) {
-    #dialogue { bottom: 112px; }
-    #sceneLabel { bottom: 96px; }
-    #touchJoy { width: 112px; height: 112px; }
-    #touchKnob { left: 35px; top: 35px; width: 42px; height: 42px; }
+    .screen { justify-content: flex-start; overflow-y: auto; }
+    #titleText { font-size: clamp(42px, 12vh, 72px); }
+    #chooseTxt { margin: 4px 0 6px; }
+    .card { width: min(34vw, 170px); }
+    .card img { height: min(42vh, 120px); }
+    .row { margin-top: 6px; }
+    #dialogue { bottom: 10px; max-height: 38vh; }
+    #sceneLabel { display: none; }
+    #choiceQ { font-size: clamp(22px, 7vh, 40px); }
+    #endTitle { font-size: clamp(42px, 14vh, 80px); }
   }
 </style>
 </head>
@@ -125,13 +136,6 @@
 </div></div>
 <div id="overlayText" class="hidden"><span></span></div>
 <div id="fade"></div>
-<div id="touchControls" aria-label="Controlli mobili">
-  <div id="touchJoy"><div id="touchKnob"></div></div>
-  <div id="touchActions">
-    <button id="touchA" class="touchAction" aria-label="Azione A">A</button>
-    <button id="touchB" class="touchAction" aria-label="Azione B">B</button>
-  </div>
-</div>
 <button id="fullscreenBtn" class="hudBtn">⛶ Schermo intero</button>
 
 <div id="custPanel" class="hidden">
@@ -623,7 +627,6 @@ const state = { mode: 'title', char: 'vicktor' };
 let player, guy, girl, trainer, vendor, extras = [];
 let cam = { off: [0, 3.6, 6.8], look: [0, 1.8, -2] };
 const FOLLOW = { off: [0, 3.6, 6.8], look: [0, 1.8, -2] };
-const mobileInput = { x: 0, y: 0 };
 const heldKeys = {};
 const LABELS = t => $('sceneLabel').textContent = 'Scena: ' + t;
 const TAUNTS = ['Ehi ciccione, dimagrisci!', 'Guarda quello, sembra una montagna!', 'Ma quanto pesi, un quintale?', 'Vai a correre, ciccione!', 'Che panza, ciao!'];
@@ -856,8 +859,8 @@ function update(dt) {
   clockT += dt;
   tasks.slice().forEach(t => { if (tasks.includes(t) && t.fn(dt)) { tasks.splice(tasks.indexOf(t), 1); t.res(); } });
   if (player && tasks.length === 0 && state.mode === 'play') {
-    const keyX = (heldKeys.ArrowRight || heldKeys.KeyD ? 1 : 0) - (heldKeys.ArrowLeft || heldKeys.KeyA ? 1 : 0) + mobileInput.x;
-    const keyY = (heldKeys.ArrowUp || heldKeys.KeyW ? 1 : 0) - (heldKeys.ArrowDown || heldKeys.KeyS ? 1 : 0) - mobileInput.y;
+    const keyX = (heldKeys.ArrowRight || heldKeys.KeyD ? 1 : 0) - (heldKeys.ArrowLeft || heldKeys.KeyA ? 1 : 0);
+    const keyY = (heldKeys.ArrowUp || heldKeys.KeyW ? 1 : 0) - (heldKeys.ArrowDown || heldKeys.KeyS ? 1 : 0);
     const length = Math.hypot(keyX, keyY);
     if (length > 0.12) {
       const nx = Math.max(-1, Math.min(1, keyX / Math.max(1, length)));
@@ -944,36 +947,6 @@ function chooseTouch(index) {
     if (buttons[index]) buttons[index].click();
   }
 }
-const joy = $('touchJoy'), knob = $('touchKnob');
-let joyPointer = null;
-function moveJoy(event) {
-  if (joyPointer !== event.pointerId) return;
-  const rect = joy.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-  let dx = event.clientX - cx, dy = event.clientY - cy;
-  const radius = rect.width * 0.31, length = Math.hypot(dx, dy);
-  if (length > radius) { dx = dx / length * radius; dy = dy / length * radius; }
-  knob.style.transform = `translate(${dx}px, ${dy}px)`;
-  mobileInput.x = dx / radius;
-  mobileInput.y = dy / radius;
-}
-function releaseJoy(event) {
-  if (joyPointer !== event.pointerId) return;
-  joyPointer = null;
-  mobileInput.x = mobileInput.y = 0;
-  knob.style.transform = 'translate(0, 0)';
-}
-joy.addEventListener('pointerdown', event => {
-  joyPointer = event.pointerId;
-  joy.setPointerCapture(event.pointerId);
-  moveJoy(event);
-  event.preventDefault();
-});
-joy.addEventListener('pointermove', moveJoy);
-joy.addEventListener('pointerup', releaseJoy);
-joy.addEventListener('pointercancel', releaseJoy);
-$('touchA').addEventListener('pointerdown', event => { event.preventDefault(); chooseTouch(0); });
-$('touchB').addEventListener('pointerdown', event => { event.preventDefault(); chooseTouch(1); });
 $('fullscreenBtn').onclick = () => {
   const root = document.documentElement;
   if (!document.fullscreenElement) {
