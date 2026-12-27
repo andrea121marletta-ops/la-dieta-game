@@ -54,6 +54,15 @@
   #audioGate { display: none; }
   @media (pointer: coarse), (max-width: 900px) {
     #audioGate { display: inline-block; }
+    #fullscreenBtn,
+    [id*="fullscreen" i],
+    button[aria-label*="schermo" i],
+    button[title*="schermo" i] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
   }
   @media (max-width: 700px) {
     .screen { padding: 10px env(safe-area-inset-right) 10px env(safe-area-inset-left); }
@@ -1044,6 +1053,15 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause(true);
   else if (state.mode === 'play') { Sound.unlock(); Sound.startMedia(); Sound.music(); }
 });
+
+if (window.matchMedia('(pointer: coarse), (max-width: 900px)').matches) {
+  document.querySelectorAll('button').forEach(button => {
+    const text = (button.textContent || '').toLowerCase();
+    if (text.includes('schermo') || text.includes('fullscreen') || button.id.toLower?.().includes('fullscreen')) {
+      button.remove();
+    }
+  });
+}
 
 buildWorld();
 $('faceVicktor').src = 'viktor.webp';
