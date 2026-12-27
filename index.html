@@ -940,13 +940,6 @@ function setColor(part, value) {
   const id = $('custChar').value; colors[id][part] = parseInt(value.slice(1), 16);
   if (player && id === state.char && player.model.userData[part]) player.model.userData[part].color.set(value);
 }
-function chooseTouch(index) {
-  const box = $('choiceBox');
-  if (!box.classList.contains('hidden')) {
-    const buttons = $('choiceOpts').querySelectorAll('button');
-    if (buttons[index]) buttons[index].click();
-  }
-}
 $('fullscreenBtn').onclick = () => {
   const root = document.documentElement;
   if (!document.fullscreenElement) {
@@ -996,8 +989,6 @@ $('btnMenu').onclick = menu;
 window.addEventListener('keydown', e => {
   heldKeys[e.code || e.key] = true;
   if (e.key === 'Escape') pause(state.mode === 'play');
-  if (e.code === 'KeyA') chooseTouch(0);
-  if (e.code === 'KeyB') chooseTouch(1);
 });
 window.addEventListener('keyup', e => { heldKeys[e.code || e.key] = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
