@@ -164,6 +164,17 @@ if (typeof THREE === 'undefined') {
 const Sound = (() => {
   let ctx = null, on = true, timer = null, i = 0;
   const ac = () => { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+  function unlock() {
+    const c = ac();
+    if (c.state === 'suspended') c.resume();
+    if (c.state === 'running') {
+      const o = c.createOscillator(), g = c.createGain();
+      g.gain.value = 0;
+      o.connect(g).connect(c.destination);
+      o.start();
+      o.stop(c.currentTime + 0.01);
+    }
+  }
   function tone(f, dur, type = 'square', vol = 0.12, to = null, delay = 0) {
     const c = ac(), t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
@@ -195,7 +206,7 @@ const Sound = (() => {
     const notes = [262, 330, 392, 330, 294, 349, 440, 349];
     timer = setInterval(() => { const n = notes[i++ % notes.length]; tone(n / 2, 0.35, 'triangle', 0.045); if (i % 2) tone(n * 2, 0.12, 'sine', 0.02); }, 380);
   }
-  return { sfx, music, toggle() { on = !on; music(); return on; }, stop() { clearInterval(timer); } };
+  return { sfx, music, unlock, toggle() { on = !on; music(); return on; }, stop() { clearInterval(timer); timer = null; } };
 })();
 
 // ================= RENDER =================
@@ -835,6 +846,7 @@ function reset() {
 
 function start(id) {
   state.char = id; state.mode = 'play';
+  Sound.unlock();
   $('titleScreen').classList.add('hidden'); $('hud').classList.remove('hidden'); $('sceneLabel').classList.remove('hidden');
   $('charLabel').textContent = id.toUpperCase();
   $('custChar').value = id; syncColors();
@@ -960,6 +972,9 @@ document.querySelectorAll('[data-music]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-music]').forEach(x => x.textContent = on ? '🎵 MUSICA ON' : '🔇 MUSICA OFF');
 });
 document.querySelectorAll('[data-cust]').forEach(b => b.onclick = () => { syncColors(); $('custPanel').classList.toggle('hidden'); });
+['pointerdown', 'touchend', 'keydown'].forEach(eventName => {
+  document.addEventListener(eventName, () => Sound.unlock(), { passive: true });
+});
 $('custClose').onclick = () => $('custPanel').classList.add('hidden');
 $('custChar').onchange = syncColors;
 $('custTop').oninput = e => setColor('top', e.target.value);
@@ -991,7 +1006,10 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') pause(state.mode === 'play');
 });
 window.addEventListener('keyup', e => { heldKeys[e.code || e.key] = false; });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause(true);
+  else if (state.mode === 'play') { Sound.unlock(); Sound.music(); }
+});
 
 buildWorld();
 $('faceVicktor').src = 'viktor.webp';
