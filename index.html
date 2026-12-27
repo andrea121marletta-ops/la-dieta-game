@@ -167,6 +167,37 @@ if (typeof THREE === 'undefined') {
 // ================= AUDIO =================
 const Sound = (() => {
   let ctx = null, on = true, timer = null, i = 0;
+  let mediaMusic = null, mediaUrl = null;
+  function makeMusicLoop() {
+    if (mediaMusic) return mediaMusic;
+    const rate = 22050, seconds = 6.84;
+    const frames = Math.floor(rate * seconds), wav = new ArrayBuffer(44 + frames * 2), v = new DataView(wav);
+    const text = (offset, value) => { for (let k = 0; k < value.length; k++) v.setUint8(offset + k, value.charCodeAt(k)); };
+    text(0, 'RIFF'); v.setUint32(4, 36 + frames * 2, true); text(8, 'WAVE');
+    text(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    text(36, 'data'); v.setUint32(40, frames * 2, true);
+    const notes = [262, 330, 392, 330, 294, 349, 440, 349];
+    for (let n = 0; n < frames; n++) {
+      const beat = Math.floor(n / (rate * 0.855));
+      const freq = notes[beat % notes.length], phase = (n % Math.floor(rate / freq)) / Math.floor(rate / freq);
+      const envelope = 0.5 + 0.5 * Math.sin(Math.PI * phase);
+      const sample = Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * freq * n / rate) * 0.14 * envelope));
+      v.setInt16(44 + n * 2, sample * 32767, true);
+    }
+    mediaUrl = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+    mediaMusic = new Audio(mediaUrl);
+    mediaMusic.loop = true;
+    mediaMusic.preload = 'auto';
+    mediaMusic.volume = 0.55;
+    return mediaMusic;
+  }
+  function startMedia() {
+    if (!on) return;
+    const audio = makeMusicLoop();
+    audio.muted = false;
+    try { audio.play().catch(() => {}); } catch (_) {}
+  }
   const ac = () => { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
   function unlock() {
     const c = ac();
@@ -210,7 +241,7 @@ const Sound = (() => {
     const notes = [262, 330, 392, 330, 294, 349, 440, 349];
     timer = setInterval(() => { const n = notes[i++ % notes.length]; tone(n / 2, 0.35, 'triangle', 0.045); if (i % 2) tone(n * 2, 0.12, 'sine', 0.02); }, 380);
   }
-  return { sfx, music, unlock, toggle() { on = !on; music(); return on; }, stop() { clearInterval(timer); timer = null; } };
+  return { sfx, music, unlock, startMedia, toggle() { on = !on; if (on) { music(); startMedia(); } else { stop(); if (mediaMusic) mediaMusic.pause(); } return on; }, stop() { clearInterval(timer); timer = null; if (mediaMusic) mediaMusic.pause(); } };
 })();
 
 // ================= RENDER =================
@@ -851,6 +882,7 @@ function reset() {
 function start(id) {
   state.char = id; state.mode = 'play';
   Sound.unlock();
+  Sound.startMedia();
   $('titleScreen').classList.add('hidden'); $('hud').classList.remove('hidden'); $('sceneLabel').classList.remove('hidden');
   $('charLabel').textContent = id.toUpperCase();
   $('custChar').value = id; syncColors();
@@ -867,7 +899,7 @@ function pause(on) {
   if (!on && state.mode !== 'pause') return;
   state.mode = on ? 'pause' : 'play';
   $('pauseScreen').classList.toggle('hidden', !on);
-  if (on) Sound.stop(); else Sound.music();
+  if (on) Sound.stop(); else { Sound.unlock(); Sound.startMedia(); Sound.music(); }
 }
 
 // ================= CICLO =================
@@ -1012,7 +1044,7 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { heldKeys[e.code || e.key] = false; });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause(true);
-  else if (state.mode === 'play') { Sound.unlock(); Sound.music(); }
+  else if (state.mode === 'play') { Sound.unlock(); Sound.startMedia(); Sound.music(); }
 });
 
 buildWorld();
