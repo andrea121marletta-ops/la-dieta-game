@@ -51,10 +51,8 @@
   #custPanel label { display: block; margin-top: 8px; font-weight: bold; }
   #custPanel input, #custPanel select, #custPanel button { width: 100%; margin-top: 3px; }
   #custPanel button { padding: 6px; font-weight: bold; }
-  #fullscreenBtn { position: fixed; right: 10px; bottom: 10px; z-index: 31; display: none; }
   #audioGate { display: none; }
   @media (pointer: coarse), (max-width: 900px) {
-    #fullscreenBtn { display: block; }
     #audioGate { display: inline-block; }
   }
   @media (max-width: 700px) {
@@ -143,7 +141,6 @@
 </div></div>
 <div id="overlayText" class="hidden"><span></span></div>
 <div id="fade"></div>
-<button id="fullscreenBtn" class="hudBtn">⛶ Schermo intero</button>
 
 <div id="custPanel" class="hidden">
   <h2>PERSONALIZZA</h2>
@@ -991,15 +988,6 @@ function setColor(part, value) {
   const id = $('custChar').value; colors[id][part] = parseInt(value.slice(1), 16);
   if (player && id === state.char && player.model.userData[part]) player.model.userData[part].color.set(value);
 }
-$('fullscreenBtn').onclick = () => {
-  const root = document.documentElement;
-  if (!document.fullscreenElement) {
-    if (root.requestFullscreen) root.requestFullscreen();
-    else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
-  } else if (document.exitFullscreen) {
-    document.exitFullscreen();
-  }
-};
 ['Vicktor', 'Cosmi'].forEach(n => {
   const card = $('pick' + n);
   card.onclick = () => start(n.toLowerCase());
