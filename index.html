@@ -52,8 +52,10 @@
   #custPanel input, #custPanel select, #custPanel button { width: 100%; margin-top: 3px; }
   #custPanel button { padding: 6px; font-weight: bold; }
   #fullscreenBtn { position: fixed; right: 10px; bottom: 10px; z-index: 31; display: none; }
+  #audioGate { display: none; }
   @media (pointer: coarse), (max-width: 900px) {
     #fullscreenBtn { display: block; }
+    #audioGate { display: inline-block; }
   }
   @media (max-width: 700px) {
     .screen { padding: 10px env(safe-area-inset-right) 10px env(safe-area-inset-left); }
@@ -114,6 +116,7 @@
     </div>
   </div>
   <div class="row">
+    <button class="btn green" id="audioGate" type="button">🔊 AVVIA AUDIO</button>
     <button class="btn blue" data-music>🎵 MUSICA ON</button>
     <button class="btn" data-cust>⚙️ PERSONALIZZA</button>
   </div>
@@ -1007,6 +1010,13 @@ document.querySelectorAll('[data-music]').forEach(b => b.onclick = () => {
   if (state.mode !== 'play') Sound.stop();
   document.querySelectorAll('[data-music]').forEach(x => x.textContent = on ? '🎵 MUSICA ON' : '🔇 MUSICA OFF');
 });
+$('audioGate').onclick = () => {
+  Sound.unlock();
+  Sound.startMedia();
+  Sound.music();
+  $('audioGate').textContent = '🔊 AUDIO ATTIVO';
+  $('audioGate').classList.remove('green');
+};
 document.querySelectorAll('[data-cust]').forEach(b => b.onclick = () => { syncColors(); $('custPanel').classList.toggle('hidden'); });
 ['pointerdown', 'touchend', 'keydown'].forEach(eventName => {
   document.addEventListener(eventName, () => Sound.unlock(), { passive: true });
